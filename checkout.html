@@ -1,0 +1,520 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Checkout</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
+  <style>
+    * { box-sizing: border-box; }
+
+    body {
+      background: #f4f4f2;
+      font-family: sans-serif;
+      font-size: 14px;
+      color: #222;
+      margin: 0;
+      padding: 0;
+    }
+
+    .page-wrap {
+      max-width: 620px;
+      margin: 0 auto;
+      padding: 2rem 1rem 3rem;
+    }
+
+    /* Stepper */
+    .stepper {
+      display: flex;
+      align-items: center;
+      margin-bottom: 2rem;
+    }
+    .step {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      color: #aaa;
+      flex: 1;
+    }
+    .step.active {
+      color: #222;
+      font-weight: 500;
+    }
+    .step.done {
+      color: #8b7a3d;
+    }
+    .step-num {
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      font-weight: 500;
+      background: #ccc;
+      color: #fff;
+      flex-shrink: 0;
+    }
+    .step.active .step-num,
+    .step.done .step-num {
+      background: #8b7a3d;
+    }
+    .step-line {
+      flex: 1;
+      height: 2px;
+      background: #ddd;
+      margin: 0 6px;
+    }
+    .step-line.done {
+      background: #8b7a3d;
+    }
+
+    /* Section Cards */
+    .section-card {
+      background: #fff;
+      border: 1px solid #ddd;
+      border-radius: 8px;
+      padding: 1.5rem;
+      margin-bottom: 1.25rem;
+    }
+    .section-heading {
+      font-size: 15px;
+      font-weight: 500;
+      margin-bottom: 1.25rem;
+      padding-bottom: 10px;
+      border-bottom: 1px solid #eee;
+      color: #222;
+    }
+
+    /* Form Elements */
+    .lbl {
+      font-size: 12px;
+      color: #666;
+      margin-bottom: 4px;
+      display: block;
+    }
+    .req {
+      color: #c0392b;
+    }
+    .fc {
+      width: 100%;
+      border: 1px solid #ccc;
+      border-radius: 4px;
+      padding: 8px 10px;
+      font-size: 13px;
+      background: #fff;
+      color: #222;
+      outline: none;
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+    .fc:focus {
+      border-color: #8b7a3d;
+      box-shadow: 0 0 0 2px rgba(139, 122, 61, 0.15);
+    }
+    .fc-sel {
+      appearance: none;
+      -webkit-appearance: none;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M0 0l5 6 5-6z' fill='%23999'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 10px center;
+      padding-right: 28px;
+      cursor: pointer;
+    }
+
+    /* Helper links */
+    .helper-link {
+      font-size: 12px;
+      color: #8b7a3d;
+      text-decoration: none;
+    }
+    .helper-link:hover {
+      text-decoration: underline;
+    }
+
+    /* Grid helpers */
+    .g2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+    .g3 {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 12px;
+    }
+    .mb12 { margin-bottom: 12px; }
+
+    /* Order Summary */
+    .order-row {
+      display: flex;
+      justify-content: space-between;
+      font-size: 13px;
+      padding: 5px 0;
+      border-bottom: 1px solid #f0f0f0;
+    }
+    .order-row:last-child {
+      border-bottom: none;
+    }
+    .order-total {
+      display: flex;
+      justify-content: space-between;
+      font-size: 15px;
+      font-weight: 500;
+      border-top: 1.5px solid #ddd;
+      padding-top: 10px;
+      margin-top: 8px;
+    }
+
+    /* Payment options */
+    .pay-option {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 12px;
+      border: 1px solid #ccc;
+      border-radius: 6px;
+      cursor: pointer;
+      margin-bottom: 8px;
+      font-size: 13px;
+      transition: border-color 0.15s, background 0.15s;
+    }
+    .pay-option.selected {
+      border-color: #8b7a3d;
+      background: #faf8f0;
+    }
+    .card-logo {
+      font-size: 11px;
+      font-weight: 500;
+      border: 1px solid #ccc;
+      border-radius: 3px;
+      padding: 1px 5px;
+      color: #555;
+    }
+
+    /* Card fields */
+    #card-fields {
+      padding: 4px 0 12px;
+    }
+
+    /* Place order button */
+    .btn-place {
+      background: #8b7a3d;
+      color: #fff;
+      border: none;
+      border-radius: 6px;
+      padding: 12px;
+      font-size: 15px;
+      font-weight: 500;
+      width: 100%;
+      cursor: pointer;
+      margin-top: 1rem;
+      transition: background 0.15s;
+    }
+    .btn-place:hover {
+      background: #7a6b35;
+    }
+    .btn-place:active {
+      transform: scale(0.99);
+    }
+
+    /* Badges */
+    .sezzle-badge {
+      background: #2d9c2d;
+      color: #fff;
+      border-radius: 3px;
+      font-size: 10px;
+      font-weight: 500;
+      padding: 2px 6px;
+    }
+
+    /* Divider */
+    .divider {
+      border: none;
+      border-top: 1px solid #eee;
+      margin: 1rem 0;
+    }
+
+    /* Checkbox accent */
+    input[type="checkbox"] {
+      accent-color: #8b7a3d;
+    }
+    input[type="radio"] {
+      accent-color: #8b7a3d;
+    }
+
+    /* Responsive */
+    @media (max-width: 480px) {
+      .g2, .g3 {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+
+<div class="page-wrap">
+
+  <!-- Stepper -->
+  <div class="stepper">
+    <div class="step done">
+      <div class="step-num">1</div>
+      <span>Your cart</span>
+    </div>
+    <div class="step-line done"></div>
+    <div class="step active">
+      <div class="step-num">2</div>
+      <span>Checkout details</span>
+    </div>
+    <div class="step-line"></div>
+    <div class="step">
+      <div class="step-num" style="background:#bbb;">3</div>
+      <span>Order complete</span>
+    </div>
+  </div>
+
+  <!-- Helper links -->
+  <div style="margin-bottom: 14px; font-size: 13px;">
+    Returning customer? <a href="#" class="helper-link">Click here to login</a>
+    &nbsp;·&nbsp;
+    Have a coupon? <a href="#" class="helper-link">Click here to enter your code</a>
+  </div>
+
+  <!-- Contact Information -->
+  <div class="section-card">
+    <div class="section-heading">Contact information</div>
+
+    <div class="g2 mb12">
+      <div>
+        <label class="lbl">First name <span class="req">*</span></label>
+        <input class="fc" type="text" placeholder="">
+      </div>
+      <div>
+        <label class="lbl">Last name <span class="req">*</span></label>
+        <input class="fc" type="text" placeholder="">
+      </div>
+    </div>
+
+    <div class="mb12">
+      <label class="lbl">Company name (optional)</label>
+      <input class="fc" type="text">
+    </div>
+
+    <div class="g2 mb12">
+      <div>
+        <label class="lbl">Phone <span class="req">*</span></label>
+        <input class="fc" type="tel">
+      </div>
+      <div>
+        <label class="lbl">Email address <span class="req">*</span></label>
+        <input class="fc" type="email">
+      </div>
+    </div>
+
+    <div style="display:flex; align-items:center; gap:8px; font-size:12px;">
+      <input type="checkbox" id="signup" style="width:13px; height:13px;">
+      <label for="signup" style="cursor:pointer; color:#666;">
+        Sign me up to receive email updates and news (optional)
+      </label>
+    </div>
+  </div>
+
+  <!-- Shipping Address -->
+  <div class="section-card">
+    <div class="section-heading">Shipping address</div>
+
+    <div class="mb12">
+      <label class="lbl">Country / Region <span class="req">*</span></label>
+      <select class="fc fc-sel">
+        <option value="" disabled selected>Select a country / region…</option>
+        <option>United States (US)</option>
+        <option>Canada</option>
+        <option>United Kingdom</option>
+        <option>Australia</option>
+        <option>India</option>
+      </select>
+    </div>
+
+    <div class="mb12">
+      <label class="lbl">Street address <span class="req">*</span></label>
+      <input class="fc" type="text" placeholder="House number and street name" style="margin-bottom:6px;">
+      <input class="fc" type="text" placeholder="Apartment, suite, unit, etc. (optional)">
+    </div>
+
+    <div class="g3 mb12">
+      <div>
+        <label class="lbl">Town / City <span class="req">*</span></label>
+        <input class="fc" type="text">
+      </div>
+      <div>
+        <label class="lbl">State <span class="req">*</span></label>
+        <select class="fc fc-sel">
+          <option value="" disabled selected>Select…</option>
+          <option>California</option>
+          <option>New York</option>
+          <option>Texas</option>
+          <option>Florida</option>
+          <option>Illinois</option>
+          <option>Washington</option>
+        </select>
+      </div>
+      <div>
+        <label class="lbl">Postcode / ZIP <span class="req">*</span></label>
+        <input class="fc" type="text">
+      </div>
+    </div>
+  </div>
+
+  <!-- Order Summary -->
+  <div class="section-card">
+    <div class="section-heading">Order summary</div>
+
+    <div class="order-row">
+      <div>
+        <div style="font-weight:500;">Gummies × 2</div>
+        <div style="font-size:12px; color:#888; line-height:1.5;">
+          Formulation: &amp;Vege · CBD Type: Pure Isolate (Zero THC)<br>
+          Strength: Regular (20mg/serving)
+        </div>
+      </div>
+      <span style="white-space:nowrap;">$83.00</span>
+    </div>
+
+    <div class="order-row">
+      <span style="color:#666;">Subtotal</span>
+      <span>$83.00</span>
+    </div>
+    <div class="order-row">
+      <span>
+        Coupon: <span style="color:#8b7a3d;">gaming35</span>
+        <a href="#" style="font-size:11px; color:#8b7a3d; margin-left:4px;">[Remove]</a>
+      </span>
+      <span style="color:#c0392b;">−$29.05</span>
+    </div>
+    <div class="order-row">
+      <span style="color:#666;">Shipping</span>
+      <span style="font-size:12px; color:#888;">Calculated at next step</span>
+    </div>
+    <div class="order-row">
+      <span style="color:#666;">Tax</span>
+      <span>$0.00</span>
+    </div>
+    <div class="order-total">
+      <span>Total</span>
+      <span>$48.00</span>
+    </div>
+  </div>
+
+  <!-- Payment -->
+  <div class="section-card">
+    <div class="section-heading">Payment</div>
+
+    <!-- Debit/Card -->
+    <div id="pay-card" class="pay-option selected" onclick="selectPay('card')">
+      <input type="radio" name="pay" id="r-card" checked>
+      <label for="r-card" style="cursor:pointer; flex:1;">Debit / Card</label>
+      <div style="display:flex; gap:4px;">
+        <span class="card-logo" style="color:#1a1f71;">VISA</span>
+        <span class="card-logo" style="color:#eb001b;">MC</span>
+        <span class="card-logo" style="color:#2557d6;">AMEX</span>
+        <span class="card-logo">Disc</span>
+      </div>
+    </div>
+
+    <!-- Card Fields -->
+    <div id="card-fields">
+      <div class="mb12">
+        <label class="lbl">Card number <span class="req">*</span></label>
+        <input class="fc" id="cardnum" type="text" placeholder="•••• •••• •••• ••••" maxlength="19" autocomplete="cc-number">
+      </div>
+      <div class="mb12">
+        <label class="lbl">Name on card <span class="req">*</span></label>
+        <input class="fc" type="text" placeholder="" autocomplete="cc-name">
+      </div>
+      <div class="g2">
+        <div>
+          <label class="lbl">Expiry (MM/YY) <span class="req">*</span></label>
+          <input class="fc" id="expiry" type="text" placeholder="MM / YY" maxlength="7" autocomplete="cc-exp">
+        </div>
+        <div>
+          <label class="lbl">Card security code <span class="req">*</span></label>
+          <input class="fc" type="text" placeholder="CVV" maxlength="4" autocomplete="cc-csc">
+        </div>
+      </div>
+    </div>
+
+    <!-- Sezzle -->
+    <div id="pay-sezzle" class="pay-option" onclick="selectPay('sezzle')">
+      <input type="radio" name="pay" id="r-sezzle">
+      <label for="r-sezzle" style="cursor:pointer; flex:1;">Interest-free payments by</label>
+      <span class="sezzle-badge">sezzle</span>
+    </div>
+
+    <!-- Netcents -->
+    <div id="pay-netcents" class="pay-option" onclick="selectPay('netcents')">
+      <input type="radio" name="pay" id="r-netcents">
+      <label for="r-netcents" style="cursor:pointer; flex:1;">Crypto — POWERED BY netcents</label>
+    </div>
+
+    <hr class="divider">
+
+    <!-- Agree checkbox -->
+    <div style="display:flex; align-items:flex-start; gap:8px; font-size:12px; margin-bottom:4px;">
+      <input type="checkbox" id="agree" style="margin-top:2px; flex-shrink:0; width:13px; height:13px;">
+      <label for="agree" style="cursor:pointer; color:#666;">
+        I have read and agree to the
+        <a href="#" class="helper-link">privacy policy</a> and
+        <a href="#" class="helper-link">terms and conditions</a>
+        <span class="req">*</span>
+      </label>
+    </div>
+
+    <button class="btn-place" onclick="placeOrder()">Place order</button>
+  </div>
+
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+  function selectPay(type) {
+    ['card', 'sezzle', 'netcents'].forEach(function(t) {
+      var el = document.getElementById('pay-' + t);
+      var r = document.getElementById('r-' + t);
+      if (t === type) {
+        el.classList.add('selected');
+        r.checked = true;
+      } else {
+        el.classList.remove('selected');
+        r.checked = false;
+      }
+    });
+    var cf = document.getElementById('card-fields');
+    cf.style.display = type === 'card' ? 'block' : 'none';
+  }
+
+  var cn = document.getElementById('cardnum');
+  cn.addEventListener('input', function() {
+    var v = this.value.replace(/\D/g, '').substring(0, 16);
+    this.value = v.replace(/(.{4})/g, '$1 ').trim();
+  });
+
+  var ex = document.getElementById('expiry');
+  ex.addEventListener('input', function() {
+    var v = this.value.replace(/\D/g, '').substring(0, 4);
+    if (v.length >= 3) v = v.substring(0, 2) + ' / ' + v.substring(2);
+    this.value = v;
+  });
+
+  function placeOrder() {
+    var agreed = document.getElementById('agree').checked;
+    if (!agreed) {
+      alert('Please agree to the privacy policy and terms and conditions.');
+      return;
+    }
+    alert('Order placed successfully!');
+  }
+</script>
+
+</body>
+</html>
